@@ -4,9 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "wallet:link": "node scripts/link-wallet.mjs"
+    "wallet:link": "node scripts/link-wallet.mjs",
+    "odyssey:linked": "node scripts/odyssey-linked.mjs"
   },
   "dependencies": {
-    "ethers": "6.15.0"
+    "ethers": "6.15.0",
+    "genlayer-js": "2.2.0"
   }
 }
