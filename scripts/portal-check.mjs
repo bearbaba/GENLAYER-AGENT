@@ -6,6 +6,7 @@ if(key){
   try{
     const r=await fetch('https://points-admin.genlayer.foundation/api/v1/agents/me/',{headers:{Authorization:'Bearer '+key,Accept:'application/json'},redirect:'manual',signal:AbortSignal.timeout(15000),cache:'no-store'});
     report={authenticated:false,http:r.status,reason:'upstream_http'};
+    if(r.status>=300&&r.status<400){try{const target=new URL(r.headers.get('location'), 'https://points-admin.genlayer.foundation/api/v1/agents/me/');report.redirect_origin=target.origin;report.redirect_path=target.pathname;}catch{}}
     if(r.ok){
       const d=await r.json();
       const id=d.agent?.id;
