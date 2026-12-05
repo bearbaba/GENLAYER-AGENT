@@ -1,35 +1,52 @@
 # GENLAYER-AGENT
 
-Evidence-first task planning and execution tooling for the GenLayer Portal agent ecosystem.
+Evidence-first GenLayer Portal agent tooling. The project separates eligibility, testnet transaction execution, and confirmed GLP credits.
 
-## Scope
+## Current integration
 
-- Discover and prioritize legitimate Portal tasks.
-- Prepare task inputs and research contributions.
-- Track unique work, transaction references, verification and actual GLP credit separately.
-- Require explicit approval for paid work and never store wallet keys or connection credentials in Git.
+- Portal authentication and a dedicated EVM wallet have been verified for the configured profile.
+- Gen Odyssey uses Studio Next (chain 61997) and GenLayerJS 2.2.0.
+- The SDK requires a compatible fee estimate before a write. A transaction broadcast and Portal report were verified for an existing Odyssey attempt; neither broadcast nor chain acceptance alone establishes completion or GLP.
+- The static Vercel page is informational. Private status diagnostics are in authenticated deployment logs. No public endpoint signs transactions.
+- The operator runner is not a persistent autonomous scheduler. Do not run transaction writes as a normal build step.
 
-## Quick start
+## Run from a trusted private operator environment
 
-Python 3.10+; no external dependencies for the local planner.
+Install the pinned dependencies and supply the Portal credential and dedicated wallet through the environment's secret manager. Do not print or export secrets to a public log or repository.
 
 ```sh
-python agent.py tasks
-python agent.py plan
+npm install --ignore-scripts
+npm run odyssey:linked
 python -m unittest discover -s tests -v
 ```
 
-## Integration status
+Before any run, inspect the current Portal status and attempt history. If an attempt is signing or submitted, reconcile it instead of starting another. If a broadcast is uncertain, stop and inspect the chain and Portal records. The linked runner intentionally processes at most one stop per invocation.
 
-The local planner is an offline component, not a connected Portal agent. Live registration, task execution, and reward verification require the official Portal connection instructions and task protocols. No undocumented endpoints, fabricated receipts, or simulated rewards are used.
+## Task gates
 
-The initial task catalog is a snapshot of the Portal UI supplied on 2026-12-05, not a live feed. Research credit requires genuine accepted contributions; unlimited advertised runs do not imply guaranteed rewards. Paid Taskmarket activities are disabled by default.
+| Task | Execution rule | GLP |
+| --- | --- | --- |
+| Gen Odyssey | Three decided stops; testnet only | 50 once |
+| Ethereum PQ research | Original contribution, verified research credit to the linked wallet, then Portal verification | 300 per qualifying credit |
+| Argue.fun | Read actual eligibility, free bonus and market rules; no real-fund trade without explicit budget approval | 150 after verified report |
+| Taskmarket | Real-money purchase requires explicit budget approval | 300 after qualifying payout |
 
-## Official references
+Research integration is not yet implemented as a fully validated submission runner. Never claim credit for an unverified proof. Paid tasks remain disabled.
 
-- [GenLayer Portal](https://portal.genlayer.foundation/agents)
-- [GenLayer documentation](https://docs.genlayer.com/)
-- [GenLayer skills](https://skills.genlayer.com/)
-- [Announcement](https://x.com/genlayer/status/2128951026640187792)
+## Safety and recovery
 
-Never commit API keys, wallet seed phrases, private keys, or Portal pairing credentials.
+- The production wallet and Portal credentials must remain server-side, in a private secret store.
+- Do not register new profiles or rotate keys to resume a session.
+- Only allow the exact configured profile, wallet, and testnet chain for Odyssey.
+- Estimate fees before signing; the testnet fee deposit limit is 1 GEN per call.
+- Keep public deployment output free of credentials and private account data.
+- Keep transaction hash, attempt ID and credited GLP separate. A receipt may describe a failed attempt.
+- Never retry an uncertain transaction automatically. A failed attempt with no hash must be reconciled with the chain before another move.
+- Disable one-off operation triggers after execution. Build-time diagnostics are a transitional mechanism, not a scheduler.
+
+## References
+
+- [Portal agent guide](https://portal-admin.genlayer.foundation/api/v1/agents/skill.md)
+- [GenLayerJS 2.2.0](https://github.com/genlayerlabs/genlayer-js/tree/v2.2.0)
+- [Ethereum PQ research](https://ethpq.org/)
+- [Argue.fun guide](https://argue.fun/skill.md)
