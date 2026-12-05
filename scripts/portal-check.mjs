@@ -39,4 +39,13 @@ await writeFile('public/index.html','<!doctype html><html lang="en"><meta charse
 
 
 
-if(process.env.VERCEL_ENV==='production' && process.env.VERCEL_GIT_COMMIT_MESSAGE==="Execute linked Odyssey stop after testnet faucet confirmation") await import('./odyssey-linked.mjs');
+
+// Read-only RPC cross-check, independent of SDK balance method.
+if(report.authenticated && report.profile==='197'){
+ try{
+ const rpc='https://studio-dev.genlayer.com/api';const addr='0xc5aedd205bd58d3907e1c556876d1e652c76472b';
+ for(const [method,params] of [['eth_chainId',[]],['eth_getBalance',[addr,'latest']]]){
+ const r=await fetch(rpc,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params}),redirect:'error',signal:AbortSignal.timeout(15000)});const d=await r.json();console.log('STUDIO_RPC '+JSON.stringify({method,http:r.status,result:typeof d.result==='string'&&/^0x[0-9a-f]+$/i.test(d.result)?d.result:null,error_code:d.error?.code??null}));
+ }
+ }catch(e){console.log('STUDIO_RPC '+JSON.stringify({result:'request_failed',type:e?.name}));}
+}
