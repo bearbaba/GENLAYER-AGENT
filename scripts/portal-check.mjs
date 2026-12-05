@@ -12,6 +12,7 @@ if(key){
     if(r.ok){
       const d=await r.json();
       const id=d.agent?.id;
+      if(String(id)==='197'){const {Wallet}=await import('ethers');let matches=null;try{matches=new Wallet(process.env.AGENT_WALLET_PRIVATE_KEY).address.toLowerCase()===String(d.agent?.address??'').toLowerCase()}catch{}; console.log('WALLET_RECONCILE '+JSON.stringify({profile:197,wallet_linked:d.agent?.wallet_linked??null,address:d.agent?.address??null,configured_wallet_matches:matches,task_names:(d.tasks??[]).map(t=>t.name??t.title),locked_names:(d.locked_tasks??[]).map(t=>t.name??t.title)}));}
       if(id!=null && String(id).length>0){
         const redact=(v,k='')=>{if(/token|secret|credential|authorization|signature|private|password|key|wallet|address|email|link|url/i.test(k)&& !/^(url|endpoint|locked_tasks_unlock)$/.test(k))return undefined;if(typeof v==='string'){if(v.includes(key))return '[redacted]';return v.slice(0,4000)}if(Array.isArray(v))return v.slice(0,30).map(x=>redact(x));if(v&&typeof v==='object')return Object.fromEntries(Object.entries(v).filter(([k])=>!/__proto__|constructor/.test(k)).map(([k,x])=>[k,redact(x,k)]));return v};
         const task=t=>redact(t);
@@ -36,5 +37,3 @@ await mkdir('public',{recursive:true});
 await writeFile('public/index.html','<!doctype html><html lang="en"><meta charset="utf-8"><title>GenLayer Agent</title><h1>GenLayer Agent</h1><p>Private Portal diagnostics are available in the deployment build log. No agent credentials or profile data are published here.</p></html>');
 
 
-// Operator-selected one-time deployment; the registration script checks the existing profile.
-if(process.env.VERCEL_ENV==='production' && process.env.VERCEL_GIT_COMMIT_MESSAGE==="Authorize one-time wallet connection for Agent 197") await import('./link-wallet.mjs');
