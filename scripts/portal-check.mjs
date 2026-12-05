@@ -1,12 +1,14 @@
 import {mkdir,writeFile} from 'node:fs/promises';
+// Canonical first-party API host: the old points-admin endpoint redirects here.
+// Never forward credentials through redirects.
 const key=process.env.GENLAYER_PORTAL_API_KEY;
 const clean=v=>typeof v==='string'&&/^[a-zA-Z0-9 _.:/()'-]{1,140}$/.test(v)?v:null;
 let report={authenticated:false,reason:'missing_key'};
 if(key){
   try{
-    const r=await fetch('https://points-admin.genlayer.foundation/api/v1/agents/me/',{headers:{Authorization:'Bearer '+key,Accept:'application/json'},redirect:'manual',signal:AbortSignal.timeout(15000),cache:'no-store'});
+    const r=await fetch('https://portal-admin.genlayer.foundation/api/v1/agents/me/',{headers:{Authorization:'Bearer '+key,Accept:'application/json'},redirect:'manual',signal:AbortSignal.timeout(15000),cache:'no-store'});
     report={authenticated:false,http:r.status,reason:'upstream_http'};
-    if(r.status>=300&&r.status<400){try{const target=new URL(r.headers.get('location'), 'https://points-admin.genlayer.foundation/api/v1/agents/me/');report.redirect_origin=target.origin;report.redirect_path=target.pathname;}catch{}}
+    if(r.status>=300&&r.status<400){try{const target=new URL(r.headers.get('location'), 'https://portal-admin.genlayer.foundation/api/v1/agents/me/');report.redirect_origin=target.origin;report.redirect_path=target.pathname;}catch{}}
     if(r.ok){
       const d=await r.json();
       const id=d.agent?.id;
