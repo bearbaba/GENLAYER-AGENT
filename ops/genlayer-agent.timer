@@ -1,0 +1,10 @@
+[Unit]
+Description=Optional GenLayer operator interval
+
+[Timer]
+OnBootSec=10min
+OnUnitInactiveSec=15min
+RandomizedDelaySec=30s
+
+[Install]
+WantedBy=timers.target
