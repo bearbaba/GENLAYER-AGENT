@@ -1,0 +1,25 @@
+[Unit]
+Description=GenLayer Odyssey single-host operator runner
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# Example only: use an existing dedicated service account and secret injection.
+User=genlayer-agent
+Group=genlayer-agent
+WorkingDirectory=/opt/genlayer-agent
+EnvironmentFile=/etc/genlayer-agent/worker.env
+Environment=ODYSSEY_STATE_DIR=/var/lib/genlayer-agent
+# Writes intentionally disabled in this template; operator must explicitly enable.
+Environment=ODYSSEY_WRITE_ENABLED=0
+StateDirectory=genlayer-agent
+StateDirectoryMode=0700
+ExecStart=/usr/bin/node /opt/genlayer-agent/scripts/odyssey-linked.mjs
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/genlayer-agent
+UMask=0077
+TimeoutStartSec=180
