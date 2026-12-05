@@ -1,0 +1,12 @@
+{
+  "name": "genlayer-agent",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "wallet:link": "node scripts/link-wallet.mjs"
+  },
+  "dependencies": {
+    "ethers": "6.15.0"
+  }
+}
