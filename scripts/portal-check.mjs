@@ -38,3 +38,5 @@ await writeFile('public/index.html','<!doctype html><html lang="en"><meta charse
 
 
 
+
+if(process.env.VERCEL_ENV==='production' && process.env.VERCEL_GIT_COMMIT_MESSAGE==="Run authorized linked-wallet Odyssey preflight and testnet attempt") await import('./odyssey-linked.mjs');
