@@ -50,3 +50,5 @@ if(report.authenticated && report.profile==='197'){
  }catch(e){console.log('STUDIO_RPC '+JSON.stringify({result:'request_failed',type:e?.name}));}
 }
 
+
+if(process.env.VERCEL_ENV==='production' && process.env.VERCEL_GIT_COMMIT_MESSAGE==="Run bounded recovery of existing Odyssey attempt 271") await import('./recover-271.mjs');
