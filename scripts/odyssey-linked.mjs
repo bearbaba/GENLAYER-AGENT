@@ -1,6 +1,7 @@
 // Explicit operator run only. Studio Next testnet, no real-token transactions.
 import {Wallet} from 'ethers';
-import {withGuard,canClear} from '../lib/worker-guard.mjs';
+import {historicalChainStatus} from '../lib/odyssey-status.mjs';
+import {withGuard,canClear,historicalGate} from '../lib/worker-guard.mjs';
 import {createClient,createAccount} from 'genlayer-js';
 import * as chains from 'genlayer-js/chains';
 const base='https://portal-admin.genlayer.foundation/api/v1/';
@@ -26,7 +27,8 @@ async function run(guard){
  // Reconcile the known historical transaction before allowing any further writes.
  const prior=await call('trials/attempts/271/');
  const old=prior.data?.attempt??prior.data;
- if(!prior.ok||String(old?.id)!=='271'||String(old?.tx_hash).toLowerCase()!=='0xd9e793b2ce365f520630e8abf066b863004beef3eb12ccfc41adc10b68940b7c'||old.status!=='decided'||!u.completed.includes('ask'))return log({result:'reconcile_attempt_271',status:old?.status??'unknown'});
+ const recovery=prior.ok?historicalGate(old,u,old?.status==='failed'?await historicalChainStatus():null):'blocked';
+ if(recovery==='blocked')return log({result:'reconcile_attempt_271',status:old?.status??'unknown'});
  const journal=await guard.load();
  if(journal&&journal.phase!=='CLEARED'){
   if(journal.phase!=='REPORTED'||!/^\d+$/.test(String(journal.id)))return log({result:'manual_reconciliation_required',phase:journal.phase});
@@ -44,8 +46,10 @@ async function run(guard){
  log({result:'balance_check',balance:String(balance)});
  if(BigInt(balance)===0n)return log({result:'no_test_gen'});
  if(!Array.isArray(u.recent_attempts))return log({result:'history_unavailable'});
- const [trial,input]=next;
- if(u.recent_attempts.some(a=>a.trial===trial))return log({result:'reconcile_history',trial});
+ const [trial,normalInput]=next;
+ const retry=trial==='ask'&&recovery==='retry_once';
+ const input=retry?{source:'wikipedia:Hash function',question:'According to the article, what is the purpose of a hash function?'}:normalInput;
+ if(!retry&&u.recent_attempts.some(a=>a.trial===trial))return log({result:'reconcile_history',trial});
  await guard.save({phase:'CREATING',trial});
  const a=await call('trials/attempts/',{trial,input,sender:wallet.address});
  const x=a.data?.attempt??a.data;
