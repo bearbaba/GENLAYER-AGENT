@@ -5,7 +5,10 @@
   "type": "module",
   "scripts": {
     "wallet:link": "node scripts/link-wallet.mjs",
-    "odyssey:linked": "node scripts/odyssey-linked.mjs"
+    "odyssey:linked": "node scripts/odyssey-linked.mjs",
+    "status": "node scripts/reconcile.mjs",
+    "test": "node --test tests/odyssey-status.test.mjs tests/worker-guard.test.mjs",
+    "build": "npm test"
   },
   "dependencies": {
     "ethers": "6.15.0",
