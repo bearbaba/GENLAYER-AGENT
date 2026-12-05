@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {summarize,readStatus} from '../lib/odyssey-status.mjs';
+const p={agent:{id:197,private:'never expose'},tasks:[{name:'Gen Odyssey',done:false}]};
+const t={chain:{chain_id:61997},user:{completed:[],current_attempt:{id:271,status:'submitted'}}};
+test('finalized is not decided or credited',()=>{const s=summarize(p,t,{id:271,stage:'FINALIZED',tx_hash:'secret'});assert.equal(s.active.stage,'FINALIZED');assert.deepEqual(s.completed,[]);assert.equal(s.creditConfirmed,false);assert.ok(!JSON.stringify(s).includes('secret'));});
+test('reject wrong chain or identity',()=>{assert.throws(()=>summarize({agent:{id:198}},t));assert.throws(()=>summarize(p,{...t,chain:{chain_id:1}}));});
+test('credit needs explicit task completion',()=>{const x={...t,user:{completed:['ask','bench','court','other'],current_attempt:null}};assert.equal(summarize(p,x).creditConfirmed,false);assert.equal(summarize({...p,tasks:[{name:'Gen Odyssey',done:true}]},x).creditConfirmed,true);});
+test('read path only; errors fail closed',async()=>{const calls=[];const f=async(u,o)=>{calls.push([u,o]);return {ok:true,json:async()=>u.endsWith('agents/me/')?p:u.endsWith('trials/')?t:{id:271,stage:'FINALIZED'}}};await readStatus('fixture',f);assert.equal(calls.length,3);assert.ok(calls.every(([,o])=>!o.method&&o.redirect==='error'));await assert.rejects(readStatus('fixture',async()=>({ok:false})));});
