@@ -29,7 +29,7 @@ if(report.authenticated && report.profile==='197'){
  try{
  const r=await fetch('https://portal-admin.genlayer.foundation/api/v1/trials/',{headers:{Authorization:'Bearer '+key,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(15000)});
  if(r.ok){const d=await r.json();console.log('ODYSSEY_STATE '+JSON.stringify({chain:{chain_id:d.chain?.chain_id,name:d.chain?.name,rpc_url:d.chain?.rpc_url,contract_address:d.chain?.contract_address,faucet_available:d.chain?.faucet_available},completed:d.user?.completed,attempts_left_today:d.user?.attempts_left_today,current_attempt:d.user?.current_attempt?{id:d.user.current_attempt.id,status:d.user.current_attempt.status}:null,recent_attempts:(d.user?.recent_attempts??[]).map(x=>({id:x.id,trial:x.trial,status:x.status}))}));
- const a=await fetch('https://portal-admin.genlayer.foundation/api/v1/trials/attempts/259/',{headers:{Authorization:'Bearer '+key,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(15000)});if(a.ok){const x=await a.json();const z=x.attempt??x;const reason=String(z.failure_reason??'').replaceAll(key,'[redacted]').replace(/(?:Bearer\s+|0x)[a-zA-Z0-9]{32,}/g,'[redacted]').slice(0,300);console.log('ODYSSEY_RECONCILE '+JSON.stringify({id:z.id,status:z.status,stage:z.stage,reason,tx_hash:z.tx_hash??null}));}}
+ const a=await fetch('https://portal-admin.genlayer.foundation/api/v1/trials/attempts/271/',{headers:{Authorization:'Bearer '+key,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(15000)});if(a.ok){const x=await a.json();const z=x.attempt??x;const reason=String(z.failure_reason??'').replaceAll(key,'[redacted]').replace(/(?:Bearer\s+|0x)[a-zA-Z0-9]{32,}/g,'[redacted]').slice(0,300);console.log('ODYSSEY_RECONCILE '+JSON.stringify({id:z.id,status:z.status,stage:z.stage,reason,tx_hash:z.tx_hash??null,method:clean(z.method),contract_address:clean(z.contract_address),chain_id:z.chain_id,args_count:Array.isArray(z.args)?z.args.length:null}));}}
  else console.log('ODYSSEY_HTTP '+r.status);
  }catch{console.log('ODYSSEY_REQUEST_FAILED')}
 }
@@ -44,10 +44,9 @@ await writeFile('public/index.html','<!doctype html><html lang="en"><meta charse
 if(report.authenticated && report.profile==='197'){
  try{
  const rpc='https://studio-dev.genlayer.com/api';const addr='0xc5aedd205bd58d3907e1c556876d1e652c76472b';
- for(const [method,params] of [['eth_chainId',[]],['eth_getBalance',[addr,'latest']]]){
+ for(const [method,params] of [['eth_chainId',[]],['eth_getBalance',[addr,'latest']],['eth_getTransactionCount',[addr,'latest']],['eth_getTransactionCount',[addr,'pending']]]){
  const r=await fetch(rpc,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params}),redirect:'error',signal:AbortSignal.timeout(15000)});const d=await r.json();console.log('STUDIO_RPC '+JSON.stringify({method,http:r.status,result:typeof d.result==='string'&&/^0x[0-9a-f]+$/i.test(d.result)?d.result:null,error_code:d.error?.code??null}));
  }
  }catch(e){console.log('STUDIO_RPC '+JSON.stringify({result:'request_failed',type:e?.name}));}
 }
 
-if(process.env.VERCEL_ENV==='production' && process.env.VERCEL_GIT_COMMIT_MESSAGE==="Execute one authorized Odyssey testnet stop with confirmed funding") await import('./odyssey-linked.mjs');
