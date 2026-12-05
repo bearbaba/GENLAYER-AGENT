@@ -1,48 +1,47 @@
 # GENLAYER-AGENT
 
-Evidence-first GenLayer Portal agent tooling. The project separates eligibility, testnet transaction execution, and confirmed GLP credits.
+Evidence-first GenLayer Portal agent tooling. Portal recognition, a chain receipt and GLP credit are distinct.
 
-## Current integration
+## Mission control
 
-- Portal authentication and a dedicated EVM wallet have been verified for the configured profile.
-- Gen Odyssey uses Studio Next (chain 61997) and GenLayerJS 2.2.0.
-- The SDK requires a compatible fee estimate before a write. A transaction broadcast and Portal report were verified for an existing Odyssey attempt; neither broadcast nor chain acceptance alone establishes completion or GLP.
-- The static Vercel page is informational. Private status diagnostics are in authenticated deployment logs. No public endpoint signs transactions.
-- The operator runner is not a persistent autonomous scheduler. Do not run transaction writes as a normal build step.
+The Vercel deployment serves a read-only dashboard and a GET-only `/api/status` endpoint. The endpoint reads the fixed first-party Portal API using the existing server-side Portal credential, confirms Agent 197 and Studio Next chain 61997, and emits only allowlisted mission status. It never returns wallet data, credentials, raw responses or transaction arguments. Public aggregate status is cached briefly. A failed request is shown as unavailable; it is never treated as success.
 
-## Run from a trusted private operator environment
+Builds run offline Node tests only. Neither the wallet nor Portal is accessed by the build. No website function can sign or submit a transaction.
 
-Install the pinned dependencies and supply the Portal credential and dedicated wallet through the environment's secret manager. Do not print or export secrets to a public log or repository.
+## Operator workflow
+
+Use a single trusted operator host with a persistent, private state directory (not Vercel's ephemeral filesystem). Install dependencies with `npm ci --ignore-scripts` when a lockfile is available, or `npm install --ignore-scripts`. Keep the existing Portal and wallet credentials in the host's secret manager; never put them in Git or print them.
 
 ```sh
-npm install --ignore-scripts
-npm run odyssey:linked
-python -m unittest discover -s tests -v
+npm test
+npm run status
+# Only on the dedicated operator host after reviewing status:
+install -d -m 700 /var/lib/genlayer-agent
+ODYSSEY_STATE_DIR=/var/lib/genlayer-agent ODYSSEY_WRITE_ENABLED=1 npm run odyssey:linked
 ```
 
-Before any run, inspect the current Portal status and attempt history. If an attempt is signing or submitted, reconcile it instead of starting another. If a broadcast is uncertain, stop and inspect the chain and Portal records. The linked runner intentionally processes at most one stop per invocation.
+The write command is disabled by default. It requires an absolute, private, durable state directory, the correct Agent 197 and linked account, GenLayerJS 2.2.0, Studio Next chain 61997 and an estimated fee deposit of at most 1 testnet GEN per transaction. At most one new stop is attempted per invocation. No automatic funding.
+
+### Recovery gate
+
+Attempt 271, transaction `0xd9e793b2ce365f520630e8abf066b863004beef3eb12ccfc41adc10b68940b7c`, must be `decided` with the exact hash and `ask` present in Portal's completed list before a subsequent write. A chain stage of FINALIZED alone does not meet this condition. The read-only status command queries the historical attempt directly. Never resend a transaction or create a replacement while its status is uncertain.
+
+The durable journal records CREATING → ATTEMPT_CREATED → SIGNING → BROADCAST → REPORTED before/after each critical operation. Only a matching decided Portal attempt with its exact transaction hash and completed stop clears a reported journal. Other unresolved states require operator investigation. A crashed process leaves a lock; do not automatically remove it or edit the journal. Verify that no process is running, reconcile both Portal and chain evidence and back up the journal before any manual recovery. The lock coordinates processes using the same state directory; it is not a distributed lock.
+
+### Scheduling
+
+The optional `ops/genlayer-agent.service` and `ops/genlayer-agent.timer` are single-host systemd templates. Review paths, service account and the existing secret-injection mechanism before installing. They are not installed or enabled by this repository or by Vercel. Do not enable a write timer on multiple hosts or while another operator runner is active. Offline GitHub checks run on pushes and PRs; Vercel runs the same tests during builds. The existing ChatGPT automation is separate from a provisioned operator host.
 
 ## Task gates
 
 | Task | Execution rule | GLP |
 | --- | --- | --- |
-| Gen Odyssey | Three decided stops; testnet only | 50 once |
-| Ethereum PQ research | Original contribution, verified research credit to the linked wallet, then Portal verification | 300 per qualifying credit |
-| Argue.fun | Read actual eligibility, free bonus and market rules; no real-fund trade without explicit budget approval | 150 after verified report |
-| Taskmarket | Real-money purchase requires explicit budget approval | 300 after qualifying payout |
+| Gen Odyssey | All three stops decided and Portal reward independently confirmed | 50 once |
+| ETHPQ | Original research, Lean preflight, credited PNP contribution from linked wallet, then Portal verification | 300 per qualifying credit |
+| Argue.fun | Only a genuinely free eligible option; no real-fund trade | 150 after verification |
+| Taskmarket | No spending without explicit budget approval | 300 after eligible payout |
 
-Research integration is not yet implemented as a fully validated submission runner. Never claim credit for an unverified proof. Paid tasks remain disabled.
-
-## Safety and recovery
-
-- The production wallet and Portal credentials must remain server-side, in a private secret store.
-- Do not register new profiles or rotate keys to resume a session.
-- Only allow the exact configured profile, wallet, and testnet chain for Odyssey.
-- Estimate fees before signing; the testnet fee deposit limit is 1 GEN per call.
-- Keep public deployment output free of credentials and private account data.
-- Keep transaction hash, attempt ID and credited GLP separate. A receipt may describe a failed attempt.
-- Never retry an uncertain transaction automatically. A failed attempt with no hash must be reconciled with the chain before another move.
-- Disable one-off operation triggers after execution. Build-time diagnostics are a transitional mechanism, not a scheduler.
+ETHPQ research has not been claimed by this implementation. Argue.fun and Taskmarket are not write-enabled. A task marked done is not independent proof of the exact GLP credit; check the Portal receipt.
 
 ## References
 
