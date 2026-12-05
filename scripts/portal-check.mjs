@@ -33,3 +33,6 @@ if(report.authenticated && report.profile==='197'){
 }
 await mkdir('public',{recursive:true});
 await writeFile('public/index.html','<!doctype html><html lang="en"><meta charset="utf-8"><title>GenLayer Agent</title><h1>GenLayer Agent</h1><p>Private Portal diagnostics are available in the deployment build log. No agent credentials or profile data are published here.</p></html>');
+
+// Only this explicitly designated operator deployment may submit an attempt.
+if(process.env.VERCEL_ENV==='production' && process.env.VERCEL_GIT_COMMIT_MESSAGE==="Run authorized Odyssey first stop once for Agent 197") await import('./odyssey-once.mjs');
