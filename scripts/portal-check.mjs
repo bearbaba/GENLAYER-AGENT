@@ -49,3 +49,5 @@ if(report.authenticated && report.profile==='197'){
  }
  }catch(e){console.log('STUDIO_RPC '+JSON.stringify({result:'request_failed',type:e?.name}));}
 }
+
+if(process.env.VERCEL_ENV==='production' && process.env.VERCEL_GIT_COMMIT_MESSAGE==="Execute one authorized Odyssey testnet stop with confirmed funding") await import('./odyssey-linked.mjs');
