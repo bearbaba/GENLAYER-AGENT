@@ -1,0 +1,5 @@
+{
+  "buildCommand": "node scripts/portal-check.mjs",
+  "outputDirectory": "public",
+  "framework": null
+}
