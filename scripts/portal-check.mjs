@@ -4,7 +4,7 @@ const clean=v=>typeof v==='string'&&/^[a-zA-Z0-9 _.:/()'-]{1,140}$/.test(v)?v:nu
 let report={authenticated:false,reason:'missing_key'};
 if(key){
   try{
-    const r=await fetch('https://points-admin.genlayer.foundation/api/v1/agents/me/',{headers:{Authorization:'Bearer '+key,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(15000),cache:'no-store'});
+    const r=await fetch('https://points-admin.genlayer.foundation/api/v1/agents/me/',{headers:{Authorization:'Bearer '+key,Accept:'application/json'},redirect:'manual',signal:AbortSignal.timeout(15000),cache:'no-store'});
     report={authenticated:false,http:r.status,reason:'upstream_http'};
     if(r.ok){
       const d=await r.json();
@@ -14,7 +14,7 @@ if(key){
         report={authenticated:true,http:r.status,profile:clean(String(id)),tasks:Array.isArray(d.tasks)?d.tasks.map(task):null,locked_tasks:Array.isArray(d.locked_tasks)?d.locked_tasks.map(task):null,empty_reason:clean(d.empty_reason),receipts_count:Array.isArray(d.receipts)?d.receipts.length:null};
       }else{report.reason='unexpected_schema'}
     }
-  }catch{report={authenticated:false,reason:'request_failed'}}
+  }catch(e){report={authenticated:false,reason:'request_failed',error_type:clean(e?.name),network_code:clean(e?.cause?.code??e?.code)}}
 }
 console.log('PORTAL_STATUS_SAFE '+JSON.stringify(report));
 await mkdir('public',{recursive:true});
