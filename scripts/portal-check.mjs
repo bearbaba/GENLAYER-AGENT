@@ -38,5 +38,3 @@ await writeFile('public/index.html','<!doctype html><html lang="en"><meta charse
 
 
 
-// Explicit operator deployment only; skip if profile already linked.
-if(process.env.VERCEL_ENV==='production' && process.env.VERCEL_GIT_COMMIT_MESSAGE==="Run owner authorized wallet link with replacement wallet") await import('./link-wallet.mjs');
