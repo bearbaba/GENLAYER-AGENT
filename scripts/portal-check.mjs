@@ -13,8 +13,9 @@ if(key){
       const d=await r.json();
       const id=d.agent?.id;
       if(id!=null && String(id).length>0){
-        const task=t=>({id:clean(String(t.id??t.slug??'')),name:clean(t.name??t.title??t.label),reward:typeof t.reward_glp==='number'?t.reward_glp:typeof t.glp==='number'?t.glp:null});
-        report={authenticated:true,http:r.status,profile:clean(String(id)),tasks:Array.isArray(d.tasks)?d.tasks.map(task):null,locked_tasks:Array.isArray(d.locked_tasks)?d.locked_tasks.map(task):null,empty_reason:clean(d.empty_reason),receipts_count:Array.isArray(d.receipts)?d.receipts.length:null};
+        const redact=(v,k='')=>{if(/token|secret|credential|authorization|signature|private|password|key|wallet|address|email|link|url/i.test(k)&& !/^(url|endpoint|locked_tasks_unlock)$/.test(k))return undefined;if(typeof v==='string'){if(v.includes(key))return '[redacted]';return v.slice(0,4000)}if(Array.isArray(v))return v.slice(0,30).map(x=>redact(x));if(v&&typeof v==='object')return Object.fromEntries(Object.entries(v).filter(([k])=>!/__proto__|constructor/.test(k)).map(([k,x])=>[k,redact(x,k)]));return v};
+        const task=t=>redact(t);
+        report={authenticated:true,http:r.status,profile:clean(String(id)),tasks:Array.isArray(d.tasks)?d.tasks.map(task):null,locked_tasks:Array.isArray(d.locked_tasks)?d.locked_tasks.map(task):null,empty_reason:clean(d.empty_reason),unlock:redact(d.locked_tasks_unlock),receipts_count:Array.isArray(d.receipts)?d.receipts.length:null};
       }else{report.reason='unexpected_schema'}
     }
   }catch(e){report={authenticated:false,reason:'request_failed',error_type:clean(e?.name),network_code:clean(e?.cause?.code??e?.code)}}
