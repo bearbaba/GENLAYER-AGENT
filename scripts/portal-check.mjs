@@ -27,12 +27,11 @@ if(report.authenticated && report.profile==='197'){
  console.log('PORTAL_UNLOCK '+JSON.stringify(report.unlock??null));
  try{
  const r=await fetch('https://portal-admin.genlayer.foundation/api/v1/trials/',{headers:{Authorization:'Bearer '+key,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(15000)});
- if(r.ok){const d=await r.json();console.log('ODYSSEY_STATE '+JSON.stringify({completed:d.user?.completed,attempts_left_today:d.user?.attempts_left_today,user_fields:Object.keys(d.user??{}),chain_fields:Object.keys(d.chain??{}),root_fields:Object.keys(d)}));}
+ if(r.ok){const d=await r.json();console.log('ODYSSEY_STATE '+JSON.stringify({completed:d.user?.completed,attempts_left_today:d.user?.attempts_left_today,current_attempt:d.user?.current_attempt?{id:d.user.current_attempt.id,status:d.user.current_attempt.status}:null,recent_attempts:(d.user?.recent_attempts??[]).map(x=>({id:x.id,trial:x.trial,status:x.status}))}));
+ const a=await fetch('https://portal-admin.genlayer.foundation/api/v1/trials/attempts/259/',{headers:{Authorization:'Bearer '+key,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(15000)});if(a.ok){const x=await a.json();const z=x.attempt??x;const reason=String(z.failure_reason??'').replaceAll(key,'[redacted]').replace(/(?:Bearer\s+|0x)[a-zA-Z0-9]{32,}/g,'[redacted]').slice(0,300);console.log('ODYSSEY_RECONCILE '+JSON.stringify({id:z.id,status:z.status,stage:z.stage,reason,tx_hash:z.tx_hash??null}));}}
  else console.log('ODYSSEY_HTTP '+r.status);
  }catch{console.log('ODYSSEY_REQUEST_FAILED')}
 }
 await mkdir('public',{recursive:true});
 await writeFile('public/index.html','<!doctype html><html lang="en"><meta charset="utf-8"><title>GenLayer Agent</title><h1>GenLayer Agent</h1><p>Private Portal diagnostics are available in the deployment build log. No agent credentials or profile data are published here.</p></html>');
 
-// Only this explicitly designated operator deployment may submit an attempt.
-if(process.env.VERCEL_ENV==='production' && process.env.VERCEL_GIT_COMMIT_MESSAGE==="Run authorized Odyssey first stop once for Agent 197") await import('./odyssey-once.mjs');
