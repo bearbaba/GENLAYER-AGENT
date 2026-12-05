@@ -20,6 +20,16 @@ if(key){
     }
   }catch(e){report={authenticated:false,reason:'request_failed',error_type:clean(e?.name),network_code:clean(e?.cause?.code??e?.code)}}
 }
-console.log('PORTAL_STATUS_SAFE '+JSON.stringify(report));
+console.log('PORTAL_STATUS_SAFE '+JSON.stringify({authenticated:report.authenticated,http:report.http,profile:report.profile,receipts_count:report.receipts_count}));
+if(report.authenticated && report.profile==='197'){
+ for(const t of report.tasks??[]) console.log('PORTAL_TASK '+JSON.stringify(t));
+ for(const t of report.locked_tasks??[]) console.log('PORTAL_LOCKED '+JSON.stringify(t));
+ console.log('PORTAL_UNLOCK '+JSON.stringify(report.unlock??null));
+ try{
+ const r=await fetch('https://portal-admin.genlayer.foundation/api/v1/trials/',{headers:{Authorization:'Bearer '+key,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(15000)});
+ if(r.ok){const d=await r.json();console.log('ODYSSEY_STATE '+JSON.stringify({completed:d.user?.completed,attempts_left_today:d.user?.attempts_left_today,user_fields:Object.keys(d.user??{}),chain_fields:Object.keys(d.chain??{}),root_fields:Object.keys(d)}));}
+ else console.log('ODYSSEY_HTTP '+r.status);
+ }catch{console.log('ODYSSEY_REQUEST_FAILED')}
+}
 await mkdir('public',{recursive:true});
 await writeFile('public/index.html','<!doctype html><html lang="en"><meta charset="utf-8"><title>GenLayer Agent</title><h1>GenLayer Agent</h1><p>Private Portal diagnostics are available in the deployment build log. No agent credentials or profile data are published here.</p></html>');
