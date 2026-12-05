@@ -24,7 +24,7 @@ The write command is disabled by default. It requires an absolute, private, dura
 
 ### Recovery gate
 
-Attempt 271, transaction `0xd9e793b2ce365f520630e8abf066b863004beef3eb12ccfc41adc10b68940b7c`, must be `decided` with the exact hash and `ask` present in Portal's completed list before a subsequent write. A chain stage of FINALIZED alone does not meet this condition. The read-only status command queries the historical attempt directly. Never resend a transaction or create a replacement while its status is uncertain.
+Attempt 271, transaction `0xd9e793b2ce365f520630e8abf066b863004beef3eb12ccfc41adc10b68940b7c`, must be reconciled before a subsequent write. A decided attempt must have the exact hash and `ask` in the completed list. A terminal timeout/expiry failure permits at most one distinct replacement ask, only after the fixed original hash is independently confirmed FINALIZED by the Studio Next status RPC, no active attempt exists, and the history contains only the two known failed ask attempts (259 and 271). An unknown or unsupported RPC result blocks recovery. The original transaction is never resent. A chain stage of FINALIZED alone does not meet this condition. The read-only status command queries the historical attempt directly. Never resend a transaction or create a replacement while its status is uncertain.
 
 The durable journal records CREATING → ATTEMPT_CREATED → SIGNING → BROADCAST → REPORTED before/after each critical operation. Only a matching decided Portal attempt with its exact transaction hash and completed stop clears a reported journal. Other unresolved states require operator investigation. A crashed process leaves a lock; do not automatically remove it or edit the journal. Verify that no process is running, reconcile both Portal and chain evidence and back up the journal before any manual recovery. The lock coordinates processes using the same state directory; it is not a distributed lock.
 
@@ -41,7 +41,7 @@ The optional `ops/genlayer-agent.service` and `ops/genlayer-agent.timer` are sin
 | Argue.fun | Only a genuinely free eligible option; no real-fund trade | 150 after verification |
 | Taskmarket | No spending without explicit budget approval | 300 after eligible payout |
 
-ETHPQ research has not been claimed by this implementation. Argue.fun and Taskmarket are not write-enabled. A task marked done is not independent proof of the exact GLP credit; check the Portal receipt.
+ETHPQ research has not been claimed by this implementation. Argue.fun and Taskmarket are not write-enabled. A task marked done is not independent proof of the exact GLP credit; the dashboard requires the `odyssey:complete` receipt with 50 credited GLP.
 
 ## References
 
