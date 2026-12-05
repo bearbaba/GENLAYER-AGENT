@@ -30,7 +30,7 @@ async function run(){
  const client=createClient({chain,account});
  const balance=await client.getBalance({address:account.address});
  log({result:'balance_check',balance:String(balance)});
- if(BigInt(balance)===0n){if(!s.chain.faucet_available)return log({result:'no_test_gen'});const f=await call('trials/fund/',{address:wallet.address});return log({result:'faucet_requested',http:f.http,ok:f.ok});}
+ if(BigInt(balance)===0n)return log({result:'no_test_gen'});
  if(!Array.isArray(u.recent_attempts))return log({result:'history_unavailable'});
  const [trial,input]=next;
  if(u.recent_attempts.some(a=>a.trial===trial && !(a.status==='failed'&&!a.tx_hash)))return log({result:'reconcile_history',trial});
@@ -43,7 +43,10 @@ async function run(){
   const c=await call('trials/attempts/'+id+'/cancel/',{});return log({result:'invalid_plan_cancel',id,http:c.http});
  }
  // A timeout may conceal a broadcast; never retry or cancel an uncertain send automatically.
- const tx=await client.writeContract({address:x.contract_address,functionName:x.method,args:x.args,value:0n});
+ const callPlan={account,address:x.contract_address,functionName:x.method,args:x.args,value:0n};
+ const fee=await client.estimateTransactionFeesForWrite(callPlan);
+ if(typeof fee.feeValue!=='bigint'||fee.feeValue<0n||fee.feeValue>1000000000000000000n||fee.feeValue>=BigInt(balance))return log({result:'fee_limit_stop',id});
+ const tx=await client.writeContract({...callPlan,fees:{distribution:fee.distribution,messageAllocations:fee.messageAllocations,feeValue:fee.feeValue}});
  log({result:'broadcast',id,tx_hash:tx});
  if(!/^0x[0-9a-fA-F]{64}$/.test(tx))return;
  const receipt=await call('trials/attempts/'+id+'/submit/',{tx_hash:tx,sender:wallet.address});
