@@ -23,12 +23,12 @@ if(key){
 }
 console.log('PORTAL_STATUS_SAFE '+JSON.stringify({authenticated:report.authenticated,http:report.http,profile:report.profile,receipts_count:report.receipts_count}));
 if(report.authenticated && report.profile==='197'){
- for(const t of report.tasks??[]) console.log('PORTAL_TASK '+JSON.stringify(t));
+ for(const t of report.tasks??[]){console.log('TASK_NAME '+JSON.stringify({name:t.name,reward:t.reward_glp,proof:t.proof,done:t.done}));for(const step of t.steps??[])console.log('TASK_STEP '+JSON.stringify({name:t.name,step}));}
  for(const t of report.locked_tasks??[]) console.log('PORTAL_LOCKED '+JSON.stringify(t));
  console.log('PORTAL_UNLOCK '+JSON.stringify(report.unlock??null));
  try{
  const r=await fetch('https://portal-admin.genlayer.foundation/api/v1/trials/',{headers:{Authorization:'Bearer '+key,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(15000)});
- if(r.ok){const d=await r.json();console.log('ODYSSEY_STATE '+JSON.stringify({completed:d.user?.completed,attempts_left_today:d.user?.attempts_left_today,current_attempt:d.user?.current_attempt?{id:d.user.current_attempt.id,status:d.user.current_attempt.status}:null,recent_attempts:(d.user?.recent_attempts??[]).map(x=>({id:x.id,trial:x.trial,status:x.status}))}));
+ if(r.ok){const d=await r.json();console.log('ODYSSEY_STATE '+JSON.stringify({chain:{chain_id:d.chain?.chain_id,name:d.chain?.name,rpc_url:d.chain?.rpc_url,contract_address:d.chain?.contract_address,faucet_available:d.chain?.faucet_available},completed:d.user?.completed,attempts_left_today:d.user?.attempts_left_today,current_attempt:d.user?.current_attempt?{id:d.user.current_attempt.id,status:d.user.current_attempt.status}:null,recent_attempts:(d.user?.recent_attempts??[]).map(x=>({id:x.id,trial:x.trial,status:x.status}))}));
  const a=await fetch('https://portal-admin.genlayer.foundation/api/v1/trials/attempts/259/',{headers:{Authorization:'Bearer '+key,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(15000)});if(a.ok){const x=await a.json();const z=x.attempt??x;const reason=String(z.failure_reason??'').replaceAll(key,'[redacted]').replace(/(?:Bearer\s+|0x)[a-zA-Z0-9]{32,}/g,'[redacted]').slice(0,300);console.log('ODYSSEY_RECONCILE '+JSON.stringify({id:z.id,status:z.status,stage:z.stage,reason,tx_hash:z.tx_hash??null}));}}
  else console.log('ODYSSEY_HTTP '+r.status);
  }catch{console.log('ODYSSEY_REQUEST_FAILED')}
