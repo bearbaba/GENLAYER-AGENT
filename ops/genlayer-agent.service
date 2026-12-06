@@ -22,4 +22,4 @@ ProtectSystem=strict
 ProtectHome=yes
 ReadWritePaths=/var/lib/genlayer-agent
 UMask=0077
-TimeoutStartSec=180
+TimeoutStartSec=600
