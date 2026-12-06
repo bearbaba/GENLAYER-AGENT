@@ -28,3 +28,7 @@ This is a proposed separate operator runtime using the existing project's protec
 - https://vercel.com/pricing
 
 The operator remains unactivated until the above gates pass. Do not claim GLP or production runtime readiness from offline test results.
+
+## Verified infrastructure (2026-12-06)
+
+The account reports active Hobby and the intended team is its default team. Dedicated journal Drive was initialized once, mode 0700, and its marker/journal plus a fsync/rename probe were successfully read from a second independent Sandbox session. Both sessions were stopped. The deployed `api/private-operator.mjs` is a read-only smoke test, not the transaction-capable prototype under `ops/`. The schedule is temporarily every 15 minutes to validate private runtime credential availability and OIDC Drive access; remove or replace it after verified runtime logs. The actual worker must not be activated until the private trigger and real runtime probe pass.
