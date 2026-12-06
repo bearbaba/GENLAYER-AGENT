@@ -7,8 +7,9 @@
     "wallet:link": "node scripts/link-wallet.mjs",
     "odyssey:linked": "node scripts/odyssey-linked.mjs",
     "status": "node scripts/reconcile.mjs",
-    "test": "node --test tests/odyssey-status.test.mjs tests/worker-guard.test.mjs",
-    "build": "npm test"
+    "test": "node --test tests/odyssey-status.test.mjs tests/worker-guard.test.mjs tests/operator-readiness.test.mjs",
+    "build": "npm test",
+    "preflight:operator": "node scripts/operator-preflight.mjs"
   },
   "dependencies": {
     "ethers": "6.15.0",
