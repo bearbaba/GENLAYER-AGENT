@@ -1,5 +1,23 @@
 {
   "buildCommand": "npm test",
   "outputDirectory": "public",
-  "framework": null
+  "framework": null,
+  "installCommand": "npm ci --ignore-scripts --no-audit --no-fund",
+  "functions": {
+    "api/private-operator.mjs": {
+      "maxDuration": 120,
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
+    }
+  },
+  "schedules": {
+    "odyssey-operator-dry-run": {
+      "schedule": "*/15 * * * *",
+      "timezone": "UTC",
+      "function": "api/private-operator"
+    }
+  }
 }
