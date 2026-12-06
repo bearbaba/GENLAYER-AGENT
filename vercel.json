@@ -5,7 +5,7 @@
   "installCommand": "npm ci --ignore-scripts --no-audit --no-fund",
   "functions": {
     "api/private-operator.mjs": {
-      "maxDuration": 120,
+      "maxDuration": 300,
       "experimentalTriggers": [
         {
           "type": "schedule/v1beta"
@@ -14,8 +14,8 @@
     }
   },
   "schedules": {
-    "odyssey-operator-dry-run": {
-      "schedule": "*/15 * * * *",
+    "odyssey-operator": {
+      "schedule": "0 * * * *",
       "timezone": "UTC",
       "function": "api/private-operator"
     }
