@@ -16,3 +16,10 @@ const response=await handler(new Request('https://invalid.example/',{method:'POS
 assert.equal(response.status,400);
 assert.equal(called,false);
 console.log('SDK surface and invalid schedule rejection verified; no provider calls');
+
+// The REST record uses id, but the SDK's public Drive accessor is driveId.
+const drive=new Drive({drive:{id:'drive_fixture',name:'fixture',projectId:'prj_fixture',region:'iad1',maxSizeBytes:1073741824},projectId:'prj_fixture'});
+assert.equal(drive.driveId,'drive_fixture');
+assert.equal(drive.projectId,'prj_fixture');
+assert.equal(drive.name,'fixture');
+assert.equal(drive.region,'iad1');
