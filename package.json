@@ -7,12 +7,14 @@
     "wallet:link": "node scripts/link-wallet.mjs",
     "odyssey:linked": "node scripts/odyssey-linked.mjs",
     "status": "node scripts/reconcile.mjs",
-    "test": "node --test tests/odyssey-status.test.mjs tests/worker-guard.test.mjs tests/operator-readiness.test.mjs",
+    "test": "node --test tests/odyssey-status.test.mjs tests/worker-guard.test.mjs tests/operator-readiness.test.mjs tests/drive-guard.test.mjs",
     "build": "npm test",
     "preflight:operator": "node scripts/operator-preflight.mjs"
   },
   "dependencies": {
     "ethers": "6.15.0",
-    "genlayer-js": "2.2.0"
+    "genlayer-js": "2.2.0",
+    "@vercel/schedules": "0.0.3",
+    "@vercel/sandbox": "5.2.0"
   }
 }
