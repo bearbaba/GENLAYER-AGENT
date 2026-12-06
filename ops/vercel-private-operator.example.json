@@ -1,0 +1,23 @@
+{
+  "buildCommand": "npm test",
+  "installCommand": "npm install --ignore-scripts",
+  "outputDirectory": "public",
+  "framework": null,
+  "functions": {
+    "api/private-operator.mjs": {
+      "maxDuration": 300,
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
+    }
+  },
+  "schedules": {
+    "odyssey-operator": {
+      "schedule": "7 * * * *",
+      "timezone": "UTC",
+      "function": "api/private-operator"
+    }
+  }
+}
