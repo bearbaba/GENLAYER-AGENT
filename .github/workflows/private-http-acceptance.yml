@@ -1,0 +1,21 @@
+name: Private HTTP acceptance
+on:
+  push:
+    branches: [ops/private-http-acceptance-197]
+permissions:
+  contents: read
+jobs:
+  public-negative-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check existing smoke-test deployment, no credentials or writes
+        shell: bash
+        run: |
+          set -euo pipefail
+          for method in GET POST; do
+            status=$(curl --silent --show-error --max-time 15 --output /dev/null --write-out '%{http_code}' --request "$method" 'https://genlayer-agent.vercel.app/api/private-operator')
+            echo "$method HTTP $status"
+            test "$status" = 404
+          done
+          echo PRIVATE_HTTP_NEGATIVE_TEST_PASS
