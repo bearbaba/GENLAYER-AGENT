@@ -49,3 +49,20 @@ ETHPQ research has not been claimed by this implementation. Argue.fun and Taskma
 - [GenLayerJS 2.2.0](https://github.com/genlayerlabs/genlayer-js/tree/v2.2.0)
 - [Ethereum PQ research](https://ethpq.org/)
 - [Argue.fun guide](https://argue.fun/skill.md)
+
+## Private operator readiness
+
+`npm run preflight:operator` is read-only, except for acquiring/releasing the local guard lock. It checks the existing Agent 197 identity, exact linked wallet, SDK chain, Portal history and attempt budget, fixed historical transaction, durable journal and testnet balance. It reports only an allowlisted readiness code, never credentials. A readiness result does not sign anything, does not guarantee a fee estimate will pass, and does not establish a GLP reward. Run the actual worker separately; it rechecks all gates and estimates the transaction fee before signing.
+
+For an owner-authorized private host already authenticated to Vercel CLI and linked to this project, Vercel CLI supports `vercel env run -e production -- <command>` to inject available project variables into that command without saving an environment file. Do not use an untrusted host or public CI to pull production variables; sensitive variables may be unavailable to this command. Never export or reveal keys. If credentials are unavailable, stop and use the existing owner's authorized secret manager, not a replacement wallet or new profile. Use a private persistent state directory outside the source checkout; do not store state or secrets in a Git commit.
+
+Example on an authorized Linux operator (after dependency install, tests, CLI login and project link):
+```sh
+install -d -m 700 "$HOME/.local/state/genlayer-agent"
+export ODYSSEY_STATE_DIR="$HOME/.local/state/genlayer-agent"
+vercel env run -e production -- npm run preflight:operator
+# Only if preflight says READY_FOR_ONE_GUARDED_INVOCATION or POLL_EXISTING_ONLY:
+ODYSSEY_WRITE_ENABLED=1 vercel env run -e production -- npm run odyssey:linked
+```
+
+Do not use this command from Vercel builds or a public API. A cloud sandbox with a single-writer persistent drive is another possible operator environment, but its billing, owner-authorized credential injection and crash recovery must be verified before provisioning or enabling writes. GitHub-hosted Actions is suitable for free offline CI on this public repo, not a persistent secret-bearing operator by default. Do not attach a secret-bearing self-hosted runner to public PR jobs.
