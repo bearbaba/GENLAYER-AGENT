@@ -20,7 +20,7 @@ install -d -m 700 /var/lib/genlayer-agent
 ODYSSEY_STATE_DIR=/var/lib/genlayer-agent ODYSSEY_WRITE_ENABLED=1 npm run odyssey:linked
 ```
 
-The write command is disabled by default. It requires an absolute, private, durable state directory, the correct Agent 197 and linked account, GenLayerJS 2.2.0, Studio Next chain 61997 and an estimated fee deposit of at most 1 testnet GEN per transaction. At most one new stop is attempted per invocation. No automatic funding.
+The write command is disabled by default. It requires an absolute, private, durable state directory, the correct Agent 197 and linked account, GenLayerJS 2.2.0, Studio Next chain 61997 and an estimated fee deposit of at most 1 testnet GEN per transaction. At most one new stop is attempted per invocation. After an acknowledged report, the worker polls only its recorded attempt at 15-second intervals (at most eight reads); it stops on a terminal result, identity mismatch, rate limit or unavailable response, retaining the journal. A later invocation may poll that same active reported attempt, but cannot create or send another transaction while it is active. A decided attempt still requires a fresh completed-list check before advancing. No automatic funding.
 
 ### Recovery gate
 
