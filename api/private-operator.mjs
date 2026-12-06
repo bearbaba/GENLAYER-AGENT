@@ -11,7 +11,7 @@ export const POST=handleSchedule(async metadata=>{
  let sandbox;
  try{
   const drive=await Drive.get({name:process.env.ODYSSEY_DRIVE_NAME});
-  if(drive.id!==process.env.ODYSSEY_DRIVE_ID){log('DRIVE_ID_MISMATCH');return}
+  if(drive.driveId!==process.env.ODYSSEY_DRIVE_ID){log('DRIVE_ID_MISMATCH');return}
   sandbox=await Sandbox.create({persistent:false,resources:{vcpus:1},timeout:90000,region:'iad1',ports:[],networkPolicy:'deny-all',mounts:{'/odyssey-state':drive}});
   const result=await withDriveGuard(sandbox,probeOperator);
   log(result);
