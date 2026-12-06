@@ -66,3 +66,5 @@ ODYSSEY_WRITE_ENABLED=1 vercel env run -e production -- npm run odyssey:linked
 ```
 
 Do not use this command from Vercel builds or a public API. A cloud sandbox with a single-writer persistent drive is another possible operator environment, but its billing, owner-authorized credential injection and crash recovery must be verified before provisioning or enabling writes. GitHub-hosted Actions is suitable for free offline CI on this public repo, not a persistent secret-bearing operator by default. Do not attach a secret-bearing self-hosted runner to public PR jobs.
+
+The staged [private Vercel operator prototype](ops/PRIVATE_OPERATOR.md) uses a scheduler-only function and a separate network-denied persistent Drive journal, without moving secrets to the sandbox. It is not an active schedule or evidence of completed GLP.
