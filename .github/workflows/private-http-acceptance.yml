@@ -9,10 +9,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Check existing smoke-test deployment, no credentials or writes
+      - name: Verify public status and private trigger isolation before enabling writes
         shell: bash
         run: |
           set -euo pipefail
+          curl --fail --silent --show-error --max-time 20 https://genlayer-agent.vercel.app/api/status | jq -e '{available,checkedAt,chain,completed,allStops,taskDone,creditConfirmed,active,attempt271} | select(.available == true and .chain == 61997)'
           for method in GET POST; do
             status=$(curl --silent --show-error --max-time 15 --output /dev/null --write-out '%{http_code}' --request "$method" 'https://genlayer-agent.vercel.app/api/private-operator')
             echo "$method HTTP $status"
