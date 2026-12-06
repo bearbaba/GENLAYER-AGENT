@@ -12,7 +12,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm test
       - run: node tests/sdk-compatibility.mjs
-      - run: node --check scripts/odyssey-linked.mjs && node --check scripts/reconcile.mjs && node --check api/status.mjs && node --check scripts/operator-preflight.mjs && node --check lib/odyssey-runner.mjs && node --check ops/private-operator.mjs
+      - run: node --check scripts/odyssey-linked.mjs && node --check scripts/reconcile.mjs && node --check api/status.mjs && node --check scripts/operator-preflight.mjs && node --check lib/odyssey-runner.mjs && node --check ops/private-operator.mjs && node --check api/private-operator.mjs && node --check lib/private-operator-probe.mjs
