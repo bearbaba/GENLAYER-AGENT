@@ -13,4 +13,4 @@ jobs:
         with:
           node-version: '22'
       - run: npm test
-      - run: node --check scripts/odyssey-linked.mjs && node --check scripts/reconcile.mjs && node --check api/status.mjs && node --check scripts/operator-preflight.mjs
+      - run: node --check scripts/odyssey-linked.mjs && node --check scripts/reconcile.mjs && node --check api/status.mjs && node --check scripts/operator-preflight.mjs && node --check lib/odyssey-runner.mjs && node --check ops/private-operator.mjs
