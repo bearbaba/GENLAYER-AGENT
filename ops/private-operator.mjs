@@ -15,7 +15,7 @@ export const POST=handleSchedule(async metadata=>{
  let sandbox;
  try{
   const drive=await Drive.get({name:driveName});
-  if(drive.id!==driveId){log('DRIVE_ID_MISMATCH');return}
+  if(drive.driveId!==driveId){log('DRIVE_ID_MISMATCH');return}
   sandbox=await Sandbox.create({persistent:false,resources:{vcpus:1},timeout:275000,region:'iad1',ports:[],networkPolicy:'deny-all',mounts:{'/odyssey-state':drive}});
   await withDriveGuard(sandbox,runOdyssey);
  }catch{log('STOPPED_RECONCILE_BEFORE_RETRY');throw Error('Private operator stopped')}
