@@ -1,0 +1,32 @@
+name: Generate operator dependency lock
+on:
+  push:
+    branches: [prototype/private-vercel-operator]
+permissions:
+  contents: write
+jobs:
+  lock:
+    if: github.repository == 'bearbaba/GENLAYER-AGENT' && github.ref == 'refs/heads/prototype/private-vercel-operator'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Resolve lock without lifecycle scripts
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Commit generated lock on this branch only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git ls-files --error-unmatch package-lock.json >/dev/null 2>&1; then exit 0; fi
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const raw=fs.readFileSync('package-lock.json');
+          const lock=JSON.parse(raw);
+          if(lock.name!=='genlayer-agent'||lock.lockfileVersion!==3||lock.packages[''].dependencies['@vercel/sandbox']!=='5.2.0')throw Error('Unexpected lock');
+          fs.writeFileSync('/tmp/odyssey-lock-payload.json',JSON.stringify({message:'Pin complete operator dependency lock',content:raw.toString('base64'),branch:'prototype/private-vercel-operator'}));
+          NODE
+          gh api --method PUT repos/bearbaba/GENLAYER-AGENT/contents/package-lock.json --input /tmp/odyssey-lock-payload.json --jq '.commit.sha'
