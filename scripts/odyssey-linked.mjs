@@ -1,7 +1,7 @@
 // Explicit operator run only. Studio Next testnet, no real-token transactions.
 import {Wallet} from 'ethers';
 import {historicalChainStatus} from '../lib/odyssey-status.mjs';
-import {withGuard,canClear,historicalGate} from '../lib/worker-guard.mjs';
+import {withGuard,canClear,historicalGate,pollReported} from '../lib/worker-guard.mjs';
 import {createClient,createAccount} from 'genlayer-js';
 import * as chains from 'genlayer-js/chains';
 const base='https://portal-admin.genlayer.foundation/api/v1/';
@@ -22,20 +22,27 @@ async function run(guard){
  const p=await call('agents/me/');
  if(!p.ok||String(p.data?.agent?.id)!=='197'||String(p.data?.agent?.address).toLowerCase()!==expected)return log({result:'profile_mismatch'});
  const q=await call('trials/');const s=q.data,u=s?.user;
- if(!q.ok||!s.is_active||s.chain?.chain_id!==61997||s.chain?.rpc_url!=='https://studio-dev.genlayer.com/api'||!Array.isArray(u?.completed)||!Number.isInteger(u.attempts_left_today)||u.attempts_left_today<=0)return log({result:'state_not_safe'});
- if(u.current_attempt)return log({result:'reconcile_current_attempt',id:u.current_attempt.id,status:u.current_attempt.status});
+ if(!q.ok||!s.is_active||s.chain?.chain_id!==61997||s.chain?.rpc_url!=='https://studio-dev.genlayer.com/api'||!Array.isArray(u?.completed)||!Number.isInteger(u.attempts_left_today))return log({result:'state_not_safe'});
+ const journal=await guard.load();
+ if(u.current_attempt){
+  if(journal?.phase==='REPORTED'&&String(journal.id)===String(u.current_attempt.id)){
+   const result=await pollReported(journal,id=>call('trials/attempts/'+id+'/'));
+   return log({result:'active_attempt_polled',id:journal.id,status:result.status});
+  }
+  return log({result:'reconcile_current_attempt',id:u.current_attempt.id,status:u.current_attempt.status});
+ }
  // Reconcile the known historical transaction before allowing any further writes.
  const prior=await call('trials/attempts/271/');
  const old=prior.data?.attempt??prior.data;
  const recovery=prior.ok?historicalGate(old,u,old?.status==='failed'?await historicalChainStatus():null):'blocked';
  if(recovery==='blocked')return log({result:'reconcile_attempt_271',status:old?.status??'unknown'});
- const journal=await guard.load();
  if(journal&&journal.phase!=='CLEARED'){
   if(journal.phase!=='REPORTED'||!/^\d+$/.test(String(journal.id)))return log({result:'manual_reconciliation_required',phase:journal.phase});
   const check=await call('trials/attempts/'+journal.id+'/');
   if(!check.ok||!canClear(journal,u,check.data))return log({result:'journal_not_reconciled',id:journal.id});
   await guard.save({phase:'CLEARED'});
  }
+ if(u.attempts_left_today<=0)return log({result:'attempt_budget_exhausted'});
  const next=tasks.find(([trial])=>!u.completed.includes(trial));if(!next)return log({result:'all_completed'});
  const chain=chains.studioDevnet;
  if(chain?.id!==61997)return log({result:'sdk_chain_unavailable',exports:Object.keys(chains)});
@@ -72,5 +79,6 @@ async function run(guard){
  const receipt=await call('trials/attempts/'+id+'/submit/',{tx_hash:tx,sender:wallet.address});
  if(receipt.ok)await guard.save({phase:'REPORTED',id,trial,tx_hash:tx});
  log({result:'reported',id,http:receipt.http,ok:receipt.ok});
+ if(receipt.ok){const result=await pollReported({phase:'REPORTED',id,tx_hash:tx},id=>call('trials/attempts/'+id+'/'));log({result:'reported_attempt_polled',id,status:result.status});}
 }
 try{if(process.env.ODYSSEY_WRITE_ENABLED!=='1')log({result:'writes_disabled'});else await withGuard(process.env.ODYSSEY_STATE_DIR,run)}catch(e){log({result:'stopped_reconcile_before_retry',error_type:e?.name??'Error'});process.exitCode=1}
