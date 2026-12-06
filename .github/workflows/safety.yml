@@ -12,5 +12,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/odyssey-status.test.mjs tests/worker-guard.test.mjs
-      - run: node --check scripts/odyssey-linked.mjs && node --check scripts/reconcile.mjs && node --check api/status.mjs
+      - run: npm test
+      - run: node --check scripts/odyssey-linked.mjs && node --check scripts/reconcile.mjs && node --check api/status.mjs && node --check scripts/operator-preflight.mjs
