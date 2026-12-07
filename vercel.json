@@ -12,12 +12,5 @@
         }
       ]
     }
-  },
-  "schedules": {
-    "odyssey-operator": {
-      "schedule": "0 * * * *",
-      "timezone": "UTC",
-      "function": "api/private-operator"
-    }
   }
 }
